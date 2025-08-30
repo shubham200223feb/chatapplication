@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Acess</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .box {
+      background: #c8e6c9;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+      width: 300px;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      margin: 10px 0;
+    }
+    a {
+      display: block;
+      padding: 10px;
+      background-color: #43a047;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background-color 0.3s;
+    }
+    a:hover {
+      background-color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Whom you want to Admin?</h2>
+    <ul id="list">
+      <!-- Ye list tum backend se generate karoge -->
+     
+    </ul>
+  </div>
+  <script>
+    async function members(){
+        const list = document.getElementById("list");
+        const groupname= localStorage.getItem("group")
+        const response=await fetch(`/removedata/${groupname}`);
+
+    const data= await response.json();
+        data.forEach(element => {
+            if(element.role=="member"){
+                const a=document.createElement("a");
+                const li = document.createElement("li");
+                li.innerText=element.email;;
+                a.appendChild(li);
+                a.href=`/makeadmin/${element.email}/${element.groupId}`;
+                list.appendChild(a);
+            }
+        });
+    }
+    window.onload=()=>{
+        members()
+    }
+  </script>
+  </body>
+  </html>

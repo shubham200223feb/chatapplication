@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title> Group Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      display: flex;
+      background: black;
+      color: white;
+      padding: 5px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header a {
+      padding: 10px 20px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+      
+    }
+    .container {
+      display: flex;
+      height: 90vh;
+    }
+    .users-list {
+      width: 200px;
+      background: #f4f4f4;
+      border-right: 1px solid #ccc;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .chat-window {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+ 
+    .messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #fafafa;
+    }
+    .input-box {
+      display: flex;
+      border-top: 1px solid #ccc;
+    }
+    .input-box input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+    .input-box button {
+      padding: 10px 20px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1 id="tittle">Chat App</h1>
+    <div id="leftheading">
+      <a href="/creategroup"><button id="creatgroup" >Creat Group</button></a>
+    </div>
+   
+
+  </div>
+
+  <div class="container">
+    <!-- Sidebar for Users -->
+    <div class="users-list">
+      <h3> Groups </h3>
+      <ul id="group">
+        <!-- Users will appear here -->
+
+      </ul>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window">
+      <div class="messages" id="messages">
+        <!-- Messages will appear here -->
+      </div>
+
+      <div class="input-box">
+        <input type="text" placeholder="Type a message..." id="data">
+        <button id="send" >Send</button>
+      </div>
+    </div>
+  </div>
+  <script>
+ function grouptittle(){
+    const tittle = document.getElementById("tittle");
+    const groupname=localStorage.getItem("group");
+    tittle.innerHTML=groupname.toUpperCase();
+ }
+async function send(){
+    const message=document.getElementById("data");
+     const groupname=localStorage.getItem("group");
+    const data= message.value.trim();
+    if(!data){
+        return;
+    }
+    try{
+        const response = await fetch(`/chat/sendgroup/${groupname}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: data })
+      });
+      //const result = await response.json();
+      message.value="";
+
+    }catch(error){
+        console.log("error while writeing in database",error)
+    }
+ }
+ async function load() {
+  const display = document.getElementById("messages");
+  const groupname=localStorage.getItem("group");
+  try {
+    const response = await fetch(`/groupchat/fetch/${groupname}`);
+    const data = await response.json();
+
+    display.innerHTML = ""; // purane clear karne ke liye
+    const ul = document.createElement("ul");
+
+    data.forEach(element => {
+      const li = document.createElement("li");
+      li.textContent = element.message; // backend se message field aa raha
+      ul.appendChild(li);
+    });
+
+    display.appendChild(ul);
+    display.scrollTop=display.scrollHeight
+  } catch (error) {
+    console.log("error from fetch in frontend", error);
+  }
+}
+ //eventListener
+ document.getElementById("send").addEventListener("click",  async ()=>{
+    event.preventDefault()
+    await send();
+    await load();
+  })
+     document.getElementById("data").addEventListener("keydown",async function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault()
+     await send();
+    await load()
+    }})
+async function groupname() {
+   const response = await fetch("/nameofgroup");
+    const data = await response.json(); 
+    console.log(data);
+
+    const ul = document.getElementById("group");
+    data.forEach(g => {
+        const li = document.createElement("li");
+        const a=document.createElement("a");;
+        a.href=`/group/${g.group.name}`;
+        a.textContent = g.group.name;
+        a.addEventListener("click",()=>{
+          localStorage.setItem("group",a.textContent)
+        })
+        a.textContent = g.group.name;   
+        li.appendChild(a);
+        ul.appendChild(li);
+    });
+  }
+  async function whoislogin(){
+    const heading = document.getElementById("leftheading");
+    const groupname=localStorage.getItem("group");
+    const response=await fetch(`/isadmin/${groupname}`);
+    const yes=await response.json();
+    yes.forEach(element => {
+      const person=element.role;
+      if(person=="admin"){
+       const a3=document.createElement("a");
+      const a2=document.createElement("a");
+      const a= document.createElement("a");
+      const button=document.createElement("button");
+      const button2=document.createElement("button");
+      const button3=document.createElement("button");
+      button.textContent="Add members";
+      button2.textContent="Remove Member";
+      button3.textContent="Admin Acess";
+      a2.href="/remove";
+      a.href="/addperson";
+      a3.href="/adminacess";
+      a3.appendChild(button3);
+      a.appendChild(button);
+      a2.appendChild(button2);
+      heading.appendChild(a);
+      heading.appendChild(a2);
+      heading.appendChild(a3);
+    }
+
+    });
+
+    
+  }
+  setInterval(()=>{  load(); },1000)
+ window.onload=()=>{
+grouptittle();
+groupname()
+load()
+whoislogin()
+ }
+
+  </script>
+  </body>
+  </html>

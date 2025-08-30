@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Member</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eafaf1; /* halka green background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+      width: 350px;
+      text-align: center;
+      border: 2px solid #b2f0c0; /* halka border green */
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #2e7d32; /* dark green */
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #a5d6a7;
+      outline: none;
+      font-size: 14px;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      border: 1px solid #2e7d32; /* dark green on focus */
+    }
+
+    button {
+      background: #4caf50; /* green */
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      font-size: 15px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #388e3c; /* dark green hover */
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="heading">Add Member to Group</h2>
+    <form id="addMemberForm" action="/addperson" method="post">
+      <input type="email" id="email" name="email" placeholder="Enter member's email" required />
+      <button type="submit">Add Member</button>
+    </form>
+    <p class="message" id="message"></p>
+  </div>
+  <script>
+    function heading(){
+        const tittle= document.getElementById("heading");
+        const groupName=localStorage.getItem("group");
+        tittle.innerText="Add Member to "+groupName;
+    }
+    document.getElementById("heading").addEventListener("click",heading())
+    // window.onload=()=>{
+    //     heading();
+    // }
+  </script>
+</body>
+</html>

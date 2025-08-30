@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      display: flex;
+      background: black;
+      color: white;
+      padding: 5px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header a {
+      padding: 10px 20px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+      
+    }
+    .container {
+      display: flex;
+      height: 90vh;
+    }
+    .users-list {
+      width: 200px;
+      background: #f4f4f4;
+      border-right: 1px solid #ccc;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .chat-window {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+ 
+    .messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #fafafa;
+    }
+    .input-box {
+      display: flex;
+      border-top: 1px solid #ccc;
+    }
+    .input-box input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+    .input-box button {
+      padding: 10px 20px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Chat App</h1>
+    <a href="/creategroup"><button id="creatgroup" >Creat Group</button></a>
+  </div>
+
+  <div class="container">
+    <!-- Sidebar for Users -->
+    <div class="users-list">
+      <h3> Groups </h3>
+      <ul id="group">
+        <!-- Users will appear here -->
+
+      </ul>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window">
+      <div class="messages" id="messages">
+        <!-- Messages will appear here -->
+      </div>
+
+      <div class="input-box">
+        <input type="text" placeholder="Type a message..." id="data">
+        <button id="send" >Send</button>
+      </div>
+    </div>
+  </div>
+<script>
+  async function senddata() {
+    const message = document.getElementById("data");
+    const data = message.value.trim();
+
+    if (!data) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/chat/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: data })
+      });
+const result = await response.json();
+      message.value = "";
+    } catch (err) {
+      console.error("Error sending message:", err);
+    }
+  }
+async function load() {
+  const display = document.getElementById("messages");
+  try {
+    const response = await fetch("/chat/fetch");
+    const data = await response.json();
+
+    display.innerHTML = ""; // purane clear karne ke liye
+    const ul = document.createElement("ul");
+
+    data.forEach(element => {
+      const li = document.createElement("li");
+      li.textContent = element.message; // backend se message field aa raha
+      ul.appendChild(li);
+    });
+
+    display.appendChild(ul);
+    display.scrollTop=display.scrollHeight
+  } catch (error) {
+    console.log("error from fetch in frontend", error);
+  }
+}
+// bhai har1 ses me referesh ho jaye ga
+setInterval(()=>{  load(); groupname()},1000)
+
+  // Event binding
+  document.getElementById("send").addEventListener("click",  async ()=>{
+    event.preventDefault()
+    await senddata();
+    await load();
+  });
+  document.getElementById("data").addEventListener("keydown",async function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault()
+     await senddata();
+     await  load();
+    }
+  });
+  async function groupname() {
+   const response = await fetch("/nameofgroup");
+    const data = await response.json(); 
+    console.log(data);
+
+    const ul = document.getElementById("group");
+    ul.innerHTML="";
+    data.forEach(g => {
+        const li = document.createElement("li");
+        const a=document.createElement("a");;
+        a.href=`/group/${g.group.name}`;
+        a.textContent = g.group.name;
+        a.addEventListener("click",()=>{
+          localStorage.setItem("group",a.textContent)
+        })
+        a.textContent = g.group.name;   
+        li.appendChild(a);
+        ul.appendChild(li);
+    });
+  }
+  window.onload=()=>{
+load();
+groupname();
+  };
+
+  
+
+</script>
+
+</body>
+</html>
